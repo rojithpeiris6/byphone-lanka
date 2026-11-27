@@ -57,13 +57,13 @@ async function generateSitemap() {
 
   if (products) {
     for (const product of products) {
-      xml += `  <url>\n    <loc>${baseUrl}/product/${product.slug}</loc>\n    <changefreq>daily</changefreq>\n    <priority>0.8</priority>\n  </url>\n`;
+      xml += `  <url>\n    <loc>${baseUrl}/product/${encodeURIComponent(product.slug)}</loc>\n    <changefreq>daily</changefreq>\n    <priority>0.8</priority>\n  </url>\n`;
     }
   }
 
   if (categories) {
     for (const cat of categories) {
-      xml += `  <url>\n    <loc>${baseUrl}/shop?category=${cat.slug}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.6</priority>\n  </url>\n`;
+      xml += `  <url>\n    <loc>${baseUrl}/shop?category=${encodeURIComponent(cat.slug)}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.6</priority>\n  </url>\n`;
     }
   }
 
