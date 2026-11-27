@@ -12,6 +12,7 @@ export const Route = createFileRoute("/deals")({
       { title: "Hot Deals & Coupons | buyphone.lk" },
       { name: "description", content: "Grab the best deals and active discount coupons on latest smartphones and accessories at buyphone.lk." },
     ],
+    links: [{ rel: "canonical", href: "https://buyphone.lk/deals" }],
   }),
   component: DealsPage,
 });

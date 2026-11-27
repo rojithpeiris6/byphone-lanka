@@ -7,6 +7,7 @@ export const Route = createFileRoute("/shipping-policy")({
       { title: "Shipping Policy | buyphone.lk" },
       { name: "description", content: "Details about our islandwide delivery options and timelines." },
     ],
+    links: [{ rel: "canonical", href: "https://buyphone.lk/shipping-policy" }],
   }),
   component: ShippingPage,
 });

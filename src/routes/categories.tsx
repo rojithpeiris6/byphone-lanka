@@ -9,6 +9,7 @@ export const Route = createFileRoute("/categories")({
       { title: "Categories | buyphone.lk" },
       { name: "description", content: "Browse all product categories including smartphones, tablets, and accessories." },
     ],
+    links: [{ rel: "canonical", href: "https://buyphone.lk/categories" }],
   }),
   component: CategoriesPage,
 });

@@ -16,13 +16,18 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Shop iPhone, Samsung, OnePlus, Xiaomi & more. 100% genuine with official warranty, free islandwide delivery and easy returns." },
       { property: "og:title", content: "buyphone.lk | Top Smartphone Deals & Tech in Sri Lanka" },
       { property: "og:description", content: "100% genuine smartphones with official warranty and free islandwide delivery." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/c0378aa7-8161-48b0-bdf0-02bd64dc9528/id-preview-337c86a0--c593d638-2684-4a0d-b57b-762e0c4eaf6c.lovable.app-1780113721935.png" },
+      { property: "og:image", content: "https://buyphone.lk/android-chrome-512x512.png" },
       { name: "twitter:title", content: "buyphone.lk | Top Smartphone Deals & Tech in Sri Lanka" },
       { name: "twitter:description", content: "100% genuine smartphones with official warranty and free islandwide delivery." },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/c0378aa7-8161-48b0-bdf0-02bd64dc9528/id-preview-337c86a0--c593d638-2684-4a0d-b57b-762e0c4eaf6c.lovable.app-1780113721935.png" },
+      { name: "twitter:image", content: "https://buyphone.lk/android-chrome-512x512.png" },
     ],
-    links: [{ rel: "canonical", href: "/" }],
+    links: [{ rel: "canonical", href: "https://buyphone.lk/" }],
   }),
+  // Hero settings load on the server so the H1 and hero text are in the SSR HTML
+  loader: async () => {
+    const { data } = await (supabase as any).from("settings").select("value").eq("key", "homepage_hero").maybeSingle();
+    return { heroSettings: (data?.value ?? null) as any };
+  },
   component: Home,
 });
 
@@ -90,13 +95,8 @@ function Home() {
   const now = new Date().toISOString();
 
   // Fetch Homepage Settings
-  const { data: heroSettings, isLoading: isHeroLoading } = useQuery({
-    queryKey: ["home-hero-settings"],
-    queryFn: async () => {
-      const { data } = await (supabase as any).from("settings").select("value").eq("key", "homepage_hero").single();
-      return data?.value as any;
-    }
-  });
+  const { heroSettings } = Route.useLoaderData();
+  const isHeroLoading = false;
 
   const heroContent = {
     title: heroSettings?.title || "Latest Phones. Best Prices.",
@@ -418,7 +418,7 @@ function Home() {
       <section className="mx-auto max-w-7xl px-4 mt-14 grid md:grid-cols-2 gap-5">
         <div className="relative overflow-hidden rounded-3xl bg-primary text-primary-foreground p-7 sm:p-9">
           <p className="text-[11px] font-bold tracking-widest opacity-80">EXTENDED WARRANTY</p>
-          <h3 className="mt-2 text-2xl sm:text-3xl font-extrabold leading-tight">Peace of mind for<br />your device.</h3>
+          <h3 className="mt-2 text-2xl sm:text-3xl font-extrabold leading-tight">Peace of mind for{" "}<br />your device.</h3>
           <Link to="/shop" className="mt-5 inline-flex items-center gap-2 bg-background text-foreground rounded-full px-5 py-2.5 text-sm font-bold">
             LEARN MORE <ChevronRight className="size-4" />
           </Link>
@@ -426,7 +426,7 @@ function Home() {
         </div>
         <div className="relative overflow-hidden rounded-3xl bg-primary-soft p-7 sm:p-9">
           <p className="text-[11px] font-bold tracking-widest text-primary">SPECIAL OFFERS</p>
-          <h3 className="mt-2 text-2xl sm:text-3xl font-extrabold leading-tight">Exclusive deals<br />just for you!</h3>
+          <h3 className="mt-2 text-2xl sm:text-3xl font-extrabold leading-tight">Exclusive deals{" "}<br />just for you!</h3>
           <Link to="/shop" className="mt-5 inline-flex items-center gap-2 bg-primary text-primary-foreground rounded-full px-5 py-2.5 text-sm font-bold">
             SHOP DEALS <ChevronRight className="size-4" />
           </Link>

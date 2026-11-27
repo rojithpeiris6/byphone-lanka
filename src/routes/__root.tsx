@@ -1,3 +1,4 @@
+import { supabase } from "@/integrations/supabase/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -138,6 +139,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     };
   },
+  // Store contact details + social profiles from admin settings, for Organization schema
+  loader: async () => {
+    const { data } = await (supabase as any)
+      .from("settings")
+      .select("key, value")
+      .in("key", ["store_info", "social_links"]);
+    const byKey = Object.fromEntries((data ?? []).map((r: any) => [r.key, r.value ?? {}]));
+    return { storeInfo: byKey.store_info ?? {}, socialLinks: byKey.social_links ?? {} } as {
+      storeInfo: { email?: string; phone?: string; address?: string };
+      socialLinks: { facebook?: string; instagram?: string; tiktok?: string; whatsapp?: string };
+    };
+  },
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
@@ -145,6 +158,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  const org = Route.useLoaderData() as
+    | { storeInfo: { email?: string; phone?: string; address?: string }; socialLinks: Record<string, string | undefined> }
+    | undefined;
+  const isUrl = (v?: string) => !!v && /^https?:\/\/[^/]+\.[a-z]{2,}\/./i.test(v) && !v.includes("...");
+  const sameAs = [org?.socialLinks.facebook, org?.socialLinks.instagram, org?.socialLinks.tiktok].filter(isUrl);
+  const whatsapp = org?.socialLinks.whatsapp?.replace(/\D/g, "");
+  if (whatsapp && whatsapp.length >= 9) sameAs.push(`https://wa.me/${whatsapp}`);
+  const email = org?.storeInfo.email?.trim();
+  const telephone = org?.storeInfo.phone?.trim();
+  const streetAddress = org?.storeInfo.address?.trim();
   return (
     <html lang="en">
       <head>
@@ -194,16 +217,21 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
                     "Sri Lanka's premier online destination for 100% genuine smartphones and tech accessories.",
                   address: {
                     "@type": "PostalAddress",
+                    ...(streetAddress ? { streetAddress } : {}),
                     addressLocality: "Colombo",
                     addressCountry: "LK",
                   },
                   contactPoint: {
                     "@type": "ContactPoint",
                     contactType: "customer service",
+                    ...(email ? { email } : {}),
+                    ...(telephone ? { telephone } : {}),
                     areaServed: "LK",
                     availableLanguage: ["English", "Sinhala"],
                   },
-                  sameAs: [],
+                  ...(email ? { email } : {}),
+                  ...(telephone ? { telephone } : {}),
+                  ...(sameAs.length ? { sameAs } : {}),
                 },
               ],
             }),
