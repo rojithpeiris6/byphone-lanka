@@ -26,6 +26,10 @@ import { usePageTracking } from "@/lib/tracking";
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      {/* Hoisted into <head> by React 19. Covers 404s thrown from route loaders
+          (e.g. a missing product), where route head() logic doesn't run. */}
+      <title>Page not found | buyphone.lk</title>
+      <meta name="robots" content="noindex, follow" />
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-extrabold text-primary">404</h1>
         <h2 className="mt-4 text-xl font-semibold">Page not found</h2>
@@ -79,11 +83,14 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
+  head: ({ matches }) => {
+    // 404s (unknown URLs or a route that threw notFound()) must not be indexed
+    const isNotFound = matches.some((m: any) => m.status === "notFound" || m.globalNotFound);
+    return {
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { title: "buyphone.lk | Top Smartphone Deals & Tech in Sri Lanka" },
+      { title: isNotFound ? "Page not found | buyphone.lk" : "buyphone.lk | Top Smartphone Deals & Tech in Sri Lanka" },
       {
         name: "description",
         content:
@@ -95,7 +102,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "buy phones sri lanka, smartphones sri lanka, mobile phones online, apple iphone sri lanka, samsung galaxy sri lanka, tech accessories colombo, buyphone.lk",
       },
       { name: "author", content: "buyphone.lk" },
-      { name: "robots", content: "index, follow" },
+      { name: "robots", content: isNotFound ? "noindex, follow" : "index, follow" },
       { name: "theme-color", content: "#2563EB" },
       { property: "og:site_name", content: "buyphone.lk" },
       { property: "og:locale", content: "en_LK" },
@@ -106,7 +113,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content:
           "Buy 100% genuine smartphones, tablets, smartwatches, and tech accessories at buyphone.lk. Enjoy islandwide free delivery and official warranty.",
       },
-      { property: "og:url", content: "https://buyphone.lk" },
+      ...(isNotFound ? [] : [{ property: "og:url", content: "https://buyphone.lk" }]),
       { property: "og:image:alt", content: "buyphone.lk Online Store" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "buyphone.lk | Top Smartphone Deals & Tech in Sri Lanka" },
@@ -129,7 +136,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap",
       },
     ],
-  }),
+    };
+  },
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,

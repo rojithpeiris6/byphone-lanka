@@ -84,6 +84,9 @@ export const Route = createFileRoute("/product/$slug")({
   },
   head: ({ loaderData }) => {
     const p = loaderData?.product;
+    // Absolute canonical; slug is encoded so e.g. "redmi-note-14-pro+" stays a valid URL.
+    // No product (not found): emit no canonical and keep it out of the index.
+    const canonical = p?.slug ? `https://buyphone.lk/product/${encodeURIComponent(p.slug)}` : undefined;
     return {
       meta: [
         { title: p ? `${p.name} | buyphone.lk` : "Product | buyphone.lk" },
@@ -91,8 +94,9 @@ export const Route = createFileRoute("/product/$slug")({
         { property: "og:title", content: p?.name ?? "Product" },
         { property: "og:type", content: "product" },
         { property: "og:image", content: p?.image ?? "" },
+        ...(canonical ? [{ property: "og:url", content: canonical }] : [{ name: "robots", content: "noindex, follow" }]),
       ],
-      links: [{ rel: "canonical", href: `/product/${p?.slug}` }],
+      links: canonical ? [{ rel: "canonical", href: canonical }] : [],
     };
   },
   component: ProductPage,
@@ -887,7 +891,7 @@ function ProductPage() {
           },
           "offers": {
             "@type": "Offer",
-            "url": `https://buyphone.lk/product/${p.slug}`,
+            "url": `https://buyphone.lk/product/${encodeURIComponent(p.slug)}`,
             "priceCurrency": "LKR",
             "price": currentPrice,
             "availability": isOutOfStock ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
