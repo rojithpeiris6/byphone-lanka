@@ -7,6 +7,7 @@ export const Route = createFileRoute("/terms")({
       { title: "Terms of Service | buyphone.lk" },
       { name: "description", content: "Read the terms and conditions for using the buyphone.lk store." },
     ],
+    links: [{ rel: "canonical", href: "https://buyphone.lk/terms" }],
   }),
   component: TermsPage,
 });

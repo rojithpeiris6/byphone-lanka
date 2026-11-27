@@ -9,6 +9,7 @@ export const Route = createFileRoute("/brands")({
       { title: "Our Brands | buyphone.lk" },
       { name: "description", content: "Explore all the premium brands we carry, from Apple and Samsung to Xiaomi and OnePlus." },
     ],
+    links: [{ rel: "canonical", href: "https://buyphone.lk/brands" }],
   }),
   component: BrandsPage,
 });

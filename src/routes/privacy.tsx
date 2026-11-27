@@ -7,6 +7,7 @@ export const Route = createFileRoute("/privacy")({
       { title: "Privacy Policy | buyphone.lk" },
       { name: "description", content: "Learn how buyphone.lk collects, uses, and protects your personal information." },
     ],
+    links: [{ rel: "canonical", href: "https://buyphone.lk/privacy" }],
   }),
   component: PrivacyPage,
 });

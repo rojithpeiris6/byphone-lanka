@@ -7,6 +7,7 @@ export const Route = createFileRoute("/refund-policy")({
       { title: "Refund Policy | buyphone.lk" },
       { name: "description", content: "Information about returns, refunds, and exchanges at buyphone.lk." },
     ],
+    links: [{ rel: "canonical", href: "https://buyphone.lk/refund-policy" }],
   }),
   component: RefundPage,
 });

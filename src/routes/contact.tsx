@@ -10,6 +10,7 @@ export const Route = createFileRoute("/contact")({
       { title: "Contact Us | buyphone.lk" },
       { name: "description", content: "Get in touch with buyphone.lk. We're here to help you with any questions about our products or orders." },
     ],
+    links: [{ rel: "canonical", href: "https://buyphone.lk/contact" }],
   }),
   component: ContactPage,
 });

@@ -43,7 +43,11 @@ async function generateSitemap() {
     "/brands",
     "/deals",
     "/contact",
-    "/about",
+    "/categories",
+    "/privacy",
+    "/terms",
+    "/refund-policy",
+    "/shipping-policy",
   ];
 
   const { data: products } = await supabase.from("products").select("slug");
